@@ -34,129 +34,238 @@ HTML = r"""<!DOCTYPE html>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Basket Lane Support</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --brand:#f97316;--brand-d:#ea580c;--bg:#f8fafc;--surface:#fff;
-  --border:#e2e8f0;--text:#1e293b;--muted:#64748b;
-  --bot-bg:#f1f5f9;--green:#22c55e;--red:#ef4444;
+  --brand:#7c3aed;--brand-d:#6d28d9;--brand-light:#ede9fe;
+  --accent:#06b6d4;--accent-d:#0891b2;
+  --bg:#0f0f1a;--sidebar:#16162a;--surface:#1e1e35;
+  --border:#2d2d4e;--text:#e2e8f0;--muted:#8b8bab;
+  --user-bubble:#7c3aed;--bot-bubble:#1e1e35;
+  --green:#10b981;--red:#ef4444;--yellow:#f59e0b;
 }
-body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-header{background:var(--brand);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.15);flex-shrink:0}
-.logo{font-size:1.5rem;font-weight:800}
-.sub{font-size:.85rem;opacity:.85}
-.onlinedot{width:10px;height:10px;border-radius:50%;background:#bbf7d0;margin-left:auto;animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+/* ── HEADER ── */
+header{
+  background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);
+  color:#fff;padding:0 24px;height:60px;display:flex;align-items:center;gap:14px;
+  border-bottom:1px solid var(--border);flex-shrink:0;position:relative;overflow:hidden;
+}
+header::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(124,58,237,.08),transparent);pointer-events:none}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--brand),var(--accent));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 0 16px rgba(124,58,237,.4)}
+.logo-text{font-size:1.1rem;font-weight:700;letter-spacing:-.3px}
+.logo-sub{font-size:.72rem;color:#94a3b8;margin-top:1px}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.status-pill{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);padding:4px 10px;border-radius:999px;font-size:.72rem;color:#34d399}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(16,185,129,.4)}50%{opacity:.7;box-shadow:0 0 0 4px transparent}}
 
+/* ── LAYOUT ── */
 .layout{display:flex;flex:1;overflow:hidden}
 
-aside{width:290px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;padding:16px 12px;gap:8px}
-aside label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-#sel{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:.88rem;background:var(--bg);cursor:pointer}
-#sel:focus{outline:2px solid var(--brand)}
-#startBtn{width:100%;padding:10px;background:var(--brand);color:#fff;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer}
-#startBtn:hover{background:var(--brand-d)}
-#newBtn{width:100%;padding:8px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;font-size:.82rem;cursor:pointer;display:none}
-#newBtn:hover{border-color:var(--brand);color:var(--brand)}
-hr{border:none;border-top:1px solid var(--border);margin:4px 0}
-.sec-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-#orderList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.ocard{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.82rem}
-.ocard .oid{font-weight:700;color:var(--brand)}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:600;margin-top:4px}
-.s-delivered{background:#dcfce7;color:#166534}
-.s-shipped{background:#dbeafe;color:#1e40af}
-.s-placed{background:#fef9c3;color:#854d0e}
-.s-cancelled{background:#fee2e2;color:#991b1b}
-.ocard .amt{color:var(--muted);margin-top:2px}
-.hint{font-size:.78rem;color:var(--muted)}
+/* ── SIDEBAR ── */
+aside{
+  width:300px;background:var(--sidebar);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0;
+}
+.sidebar-top{padding:16px 14px;border-bottom:1px solid var(--border)}
+.sidebar-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+#sel{
+  width:100%;padding:9px 12px;background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;font-size:.85rem;color:var(--text);cursor:pointer;
+  appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b8bab' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;
+}
+#sel:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.2)}
+#sel option{background:#1e1e35}
+.btn-start{
+  width:100%;margin-top:10px;padding:10px;
+  background:linear-gradient(135deg,var(--brand),var(--brand-d));
+  color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:600;
+  cursor:pointer;letter-spacing:.02em;transition:opacity .15s,transform .1s;
+  box-shadow:0 4px 14px rgba(124,58,237,.35);
+}
+.btn-start:hover{opacity:.9;transform:translateY(-1px)}
+.btn-start:active{transform:translateY(0)}
+.btn-new{
+  width:100%;margin-top:6px;padding:8px;background:transparent;
+  color:var(--muted);border:1px solid var(--border);border-radius:10px;
+  font-size:.8rem;cursor:pointer;display:none;transition:all .15s;
+}
+.btn-new:hover{border-color:var(--brand);color:var(--brand)}
 
-main{flex:1;display:flex;flex-direction:column;overflow:hidden}
-#chatWin{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:14px}
+.sidebar-orders{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.orders-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+.ocard{
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  padding:11px 13px;font-size:.8rem;cursor:default;transition:border-color .15s;
+}
+.ocard:hover{border-color:#4c4c7a}
+.ocard-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.oid{font-weight:700;color:var(--accent);font-size:.82rem}
+.badge{padding:2px 8px;border-radius:999px;font-size:.67rem;font-weight:600}
+.s-delivered{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.2)}
+.s-shipped{background:rgba(6,182,212,.15);color:#22d3ee;border:1px solid rgba(6,182,212,.2)}
+.s-placed{background:rgba(245,158,11,.15);color:#fbbf24;border:1px solid rgba(245,158,11,.2)}
+.s-cancelled{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2)}
+.ocard-items{color:#94a3b8;margin-bottom:4px;font-size:.77rem}
+.ocard-amt{color:var(--text);font-weight:600}
+.hint{font-size:.78rem;color:var(--muted);text-align:center;padding:20px 0}
 
-.msg{display:flex;gap:10px;max-width:76%}
+/* ── MAIN CHAT ── */
+main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* subtle grid bg */
+#chatWin{
+  flex:1;overflow-y:auto;padding:28px 28px;display:flex;flex-direction:column;gap:16px;
+  background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.03) 1px,transparent 0);
+  background-size:28px 28px;
+}
+#chatWin::-webkit-scrollbar{width:4px}
+#chatWin::-webkit-scrollbar-track{background:transparent}
+#chatWin::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ── MESSAGES ── */
+.msg{display:flex;gap:10px;max-width:72%;animation:fadeUp .2s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .msg.user{align-self:flex-end;flex-direction:row-reverse}
 .msg.bot{align-self:flex-start}
-.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
-.msg.user .avatar{background:var(--brand);color:#fff}
-.msg.bot  .avatar{background:#e2e8f0}
-.bubble{padding:10px 14px;border-radius:16px;line-height:1.55;font-size:.9rem;white-space:pre-wrap;word-break:break-word}
-.msg.user .bubble{background:var(--brand);color:#fff;border-bottom-right-radius:4px}
-.msg.bot  .bubble{background:var(--bot-bg);border-bottom-left-radius:4px}
-.ts{font-size:.7rem;color:var(--muted);margin-top:4px;align-self:flex-end}
+.avatar{
+  width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:1rem;flex-shrink:0;
+}
+.msg.user .avatar{background:linear-gradient(135deg,var(--brand),var(--accent));box-shadow:0 2px 8px rgba(124,58,237,.35)}
+.msg.bot .avatar{background:var(--surface);border:1px solid var(--border)}
+.bubble{
+  padding:11px 15px;border-radius:18px;line-height:1.6;font-size:.875rem;
+  white-space:pre-wrap;word-break:break-word;
+}
+.msg.user .bubble{
+  background:linear-gradient(135deg,var(--brand),#6d28d9);color:#fff;
+  border-bottom-right-radius:4px;box-shadow:0 4px 14px rgba(124,58,237,.25);
+}
+.msg.bot .bubble{
+  background:var(--surface);color:var(--text);border-bottom-left-radius:4px;
+  border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.2);
+}
+.ts{font-size:.67rem;color:var(--muted);margin-top:4px;align-self:flex-end}
 .msg.sys{align-self:center}
-.msg.sys .bubble{background:#fef3c7;color:#92400e;border-radius:999px;font-size:.78rem;padding:4px 14px}
+.msg.sys .bubble{
+  background:rgba(245,158,11,.1);color:#fbbf24;border:1px solid rgba(245,158,11,.2);
+  border-radius:999px;font-size:.75rem;padding:4px 16px;
+}
 
-.typing .bubble{display:flex;gap:5px;align-items:center;padding:12px 16px}
-.tdot{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:bonce 1.2s infinite}
+/* ── TYPING ── */
+.typing .bubble{display:flex;gap:5px;align-items:center;padding:14px 16px}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bonce 1.3s infinite}
 .tdot:nth-child(2){animation-delay:.2s}
 .tdot:nth-child(3){animation-delay:.4s}
-@keyframes bonce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+@keyframes bonce{0%,80%,100%{transform:translateY(0);opacity:.6}40%{transform:translateY(-7px);opacity:1}}
 
-#empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--muted)}
-#empty .eicon{font-size:3rem}
+/* ── EMPTY STATE ── */
+#empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--muted)}
+.empty-icon{
+  width:72px;height:72px;background:linear-gradient(135deg,rgba(124,58,237,.2),rgba(6,182,212,.1));
+  border:1px solid rgba(124,58,237,.2);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:2rem;
+}
+#empty p{font-size:.9rem;text-align:center;line-height:1.6;max-width:260px}
 
-#approvalBox{background:#fff7ed;border-top:2px solid var(--brand);padding:14px 20px;display:none}
-#approvalBox h4{font-size:.9rem;font-weight:700;color:var(--brand-d);margin-bottom:8px}
-#approvalDetails{font-size:.85rem;line-height:1.6;margin-bottom:12px}
-.appBtns{display:flex;gap:10px}
-.appBtns button{flex:1;padding:10px;border:none;border-radius:8px;font-size:.9rem;font-weight:600;cursor:pointer}
-#appOk{background:var(--green);color:#fff}
-#appOk:hover{background:#16a34a}
-#appNo{background:var(--red);color:#fff}
-#appNo:hover{background:#dc2626}
+/* ── APPROVAL BOX ── */
+#approvalBox{
+  display:none;margin:0 20px 10px;
+  background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(239,68,68,.06));
+  border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:14px 16px;
+}
+#approvalBox h4{font-size:.85rem;font-weight:700;color:#fbbf24;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+#approvalDetails{font-size:.82rem;color:#cbd5e1;line-height:1.7;margin-bottom:12px}
+#approvalDetails b{color:var(--text)}
+.appBtns{display:flex;gap:8px}
+.appBtns button{flex:1;padding:9px;border:none;border-radius:10px;font-size:.85rem;font-weight:600;cursor:pointer;transition:opacity .15s,transform .1s}
+.appBtns button:hover{opacity:.88;transform:translateY(-1px)}
+#appOk{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 3px 10px rgba(16,185,129,.3)}
+#appNo{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;box-shadow:0 3px 10px rgba(239,68,68,.3)}
 
-#toolBar{display:none;margin:0 20px 8px;background:#0f172a;color:#94a3b8;font-size:.73rem;font-family:Consolas,monospace;padding:8px 12px;border-radius:8px;white-space:pre;overflow-x:auto;max-height:90px;overflow-y:auto}
-.tn{color:#f97316}.tok{color:#4ade80}.terr{color:#f87171}
+/* ── TOOL LOG ── */
+#toolBar{
+  display:none;margin:0 20px 8px;background:#0a0a18;color:#6b7280;
+  font-size:.7rem;font-family:'Cascadia Code',Consolas,monospace;
+  padding:8px 12px;border-radius:10px;border:1px solid var(--border);
+  white-space:pre;overflow-x:auto;max-height:80px;overflow-y:auto;
+}
+.tn{color:#a78bfa}.tok{color:#34d399}.terr{color:#f87171}
 
-#inputBar{padding:14px 20px;background:var(--surface);border-top:1px solid var(--border);display:flex;gap:10px}
-#msgIn{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:999px;font-size:.9rem;outline:none}
-#msgIn:focus{border-color:var(--brand);box-shadow:0 0 0 2px #fed7aa}
-#sendBtn{padding:10px 22px;background:var(--brand);color:#fff;border:none;border-radius:999px;font-size:.9rem;font-weight:600;cursor:pointer}
-#sendBtn:hover{background:var(--brand-d)}
-#sendBtn:disabled,#msgIn:disabled{opacity:.45;cursor:not-allowed}
+/* ── INPUT BAR ── */
+#inputBar{
+  padding:14px 20px;background:var(--sidebar);border-top:1px solid var(--border);
+  display:flex;gap:10px;align-items:center;
+}
+#msgIn{
+  flex:1;padding:11px 18px;background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;font-size:.88rem;color:var(--text);outline:none;
+  transition:border-color .15s,box-shadow .15s;
+}
+#msgIn::placeholder{color:var(--muted)}
+#msgIn:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(124,58,237,.2)}
+#sendBtn{
+  width:42px;height:42px;background:linear-gradient(135deg,var(--brand),var(--brand-d));
+  color:#fff;border:none;border-radius:50%;font-size:1.1rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(124,58,237,.35);transition:opacity .15s,transform .1s;
+}
+#sendBtn:hover{opacity:.9;transform:scale(1.05)}
+#sendBtn:disabled,#msgIn:disabled{opacity:.35;cursor:not-allowed}
 </style>
 </head>
 <body>
 
 <header>
-  <div>
-    <div class="logo">🛒 Basket Lane</div>
-    <div class="sub">Customer Support</div>
+  <div class="logo-wrap">
+    <div class="logo-icon">🛒</div>
+    <div>
+      <div class="logo-text">Basket Lane</div>
+      <div class="logo-sub">Customer Support</div>
+    </div>
   </div>
-  <div class="onlinedot" title="Agent online"></div>
+  <div class="header-right">
+    <div class="status-pill"><div class="status-dot"></div> Agent Online</div>
+  </div>
 </header>
 
 <div class="layout">
   <aside>
-    <label for="sel">Sign in as</label>
-    <select id="sel" onchange="onCustomerChange()">
-      <option value="">— choose customer —</option>
-      {% for c in customers %}
-      <option value="{{ c.email }}">{{ c.name }}</option>
-      {% endfor %}
-    </select>
-    <button id="startBtn" onclick="startChat()">Start chat</button>
-    <button id="newBtn" onclick="resetChat()">↺ New conversation</button>
-    <hr/>
-    <div class="sec-title">Your orders</div>
-    <div id="orderList"><p class="hint">Select a customer to see orders.</p></div>
+    <div class="sidebar-top">
+      <div class="sidebar-label">Sign in as</div>
+      <select id="sel" onchange="onCustomerChange()">
+        <option value="">— choose customer —</option>
+        {% for c in customers %}
+        <option value="{{ c.email }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn-start" onclick="startChat()">Start Chat →</button>
+      <button class="btn-new" id="newBtn" onclick="resetChat()">↺ New Conversation</button>
+    </div>
+    <div class="sidebar-orders">
+      <div class="orders-label">Your Orders</div>
+      <div id="orderList"><p class="hint">Select a customer to see orders.</p></div>
+    </div>
   </aside>
 
   <main>
     <div id="chatWin">
       <div id="empty">
-        <div class="eicon">💬</div>
-        <p>Choose a customer and click <strong>Start chat</strong>.</p>
+        <div class="empty-icon">💬</div>
+        <p>Choose a customer from the sidebar and click <strong>Start Chat</strong> to begin.</p>
       </div>
     </div>
 
     <div id="approvalBox">
-      <h4>⚠️ Refund approval required</h4>
+      <h4>⚠️ Refund Approval Required</h4>
       <div id="approvalDetails"></div>
       <div class="appBtns">
-        <button id="appOk" onclick="decide(true)">✓ Approve refund</button>
+        <button id="appOk" onclick="decide(true)">✓ Approve Refund</button>
         <button id="appNo" onclick="decide(false)">✗ Reject</button>
       </div>
     </div>
@@ -166,7 +275,7 @@ main{flex:1;display:flex;flex-direction:column;overflow:hidden}
     <div id="inputBar">
       <input id="msgIn" type="text" placeholder="Choose a customer first…" disabled maxlength="500"
              onkeydown="if(event.key==='Enter')sendMsg()"/>
-      <button id="sendBtn" onclick="sendMsg()" disabled>Send</button>
+      <button id="sendBtn" onclick="sendMsg()" disabled title="Send">➤</button>
     </div>
   </main>
 </div>
@@ -174,7 +283,6 @@ main{flex:1;display:flex;flex-direction:column;overflow:hidden}
 <script>
 let SID = null;
 
-/* ── customer changed ── */
 function onCustomerChange() {
   const email = document.getElementById('sel').value;
   if (email) loadOrders(email);
@@ -188,25 +296,24 @@ async function loadOrders(email) {
   if (!d.orders.length) { el.innerHTML = '<p class="hint">No orders found.</p>'; return; }
   el.innerHTML = d.orders.map(o => `
     <div class="ocard">
-      <div class="oid">${o.order_id}</div>
-      <div>${o.items}</div>
-      <span class="badge s-${o.status}">${o.status}</span>
-      <div class="amt">₹${o.amount_paid}</div>
+      <div class="ocard-top">
+        <span class="oid">${o.order_id}</span>
+        <span class="badge s-${o.status}">${o.status}</span>
+      </div>
+      <div class="ocard-items">${o.items}</div>
+      <div class="ocard-amt">₹${o.amount_paid.toLocaleString()}</div>
     </div>`).join('');
 }
 
-/* ── start chat ── */
 async function startChat() {
   const email = document.getElementById('sel').value;
   if (!email) { alert('Please choose a customer first.'); return; }
-
   const r = await fetch('/api/start', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
+    method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({email})
   });
   const d = await r.json();
   SID = d.session_id;
-
   document.getElementById('chatWin').innerHTML = '';
   document.getElementById('toolBar').style.display = 'none';
   document.getElementById('approvalBox').style.display = 'none';
@@ -215,17 +322,15 @@ async function startChat() {
   document.getElementById('sendBtn').disabled = false;
   document.getElementById('newBtn').style.display = 'block';
   document.getElementById('msgIn').focus();
-
-  addMsg('bot', "Hi! I'm the Basket Lane support assistant. How can I help you today?");
+  addMsg('bot', "Hi there! 👋 I'm the Basket Lane support assistant.\nHow can I help you today?");
 }
 
-/* ── reset ── */
 function resetChat() {
   SID = null;
   document.getElementById('chatWin').innerHTML = `
     <div id="empty">
-      <div class="eicon">💬</div>
-      <p>Choose a customer and click <strong>Start chat</strong>.</p>
+      <div class="empty-icon">💬</div>
+      <p>Choose a customer from the sidebar and click <strong>Start Chat</strong> to begin.</p>
     </div>`;
   document.getElementById('toolBar').style.display = 'none';
   document.getElementById('approvalBox').style.display = 'none';
@@ -237,7 +342,6 @@ function resetChat() {
   document.getElementById('orderList').innerHTML = '<p class="hint">Select a customer to see orders.</p>';
 }
 
-/* ── send message ── */
 async function sendMsg() {
   if (!SID) return;
   const inp = document.getElementById('msgIn');
@@ -246,17 +350,14 @@ async function sendMsg() {
   inp.value = '';
   inp.disabled = true;
   document.getElementById('sendBtn').disabled = true;
-
   addMsg('user', text);
   const typ = addTyping();
-
   const r = await fetch('/api/chat', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
+    method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({session_id: SID, message: text})
   });
   const d = await r.json();
   typ.remove();
-
   if (d.error) {
     addMsg('sys', '⚠ ' + d.error);
     inp.disabled = false; document.getElementById('sendBtn').disabled = false;
@@ -271,57 +372,52 @@ async function sendMsg() {
   }
 }
 
-/* ── approval ── */
 function showApproval(info) {
   document.getElementById('approvalDetails').innerHTML =
-    `<b>Order:</b> ${info.order_id}<br><b>Amount:</b> ₹${info.amount}<br><b>Reason:</b> ${info.reason}`;
+    `<b>Order:</b> ${info.order_id} &nbsp;|&nbsp; <b>Amount:</b> ₹${info.amount} &nbsp;|&nbsp; <b>Reason:</b> ${info.reason}`;
   document.getElementById('approvalBox').style.display = 'block';
 }
 
 async function decide(yes) {
   document.getElementById('approvalBox').style.display = 'none';
-  addMsg('sys', yes ? '✓ Refund approved by support team' : '✗ Refund rejected by support team');
+  addMsg('sys', yes ? '✓ Refund approved by support team' : '✗ Refund request rejected');
   const typ = addTyping();
-
   const r = await fetch('/api/approve', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
+    method:'POST', headers:{'Content-Type':'application/json'},
     body: JSON.stringify({session_id: SID, approved: yes})
   });
   const d = await r.json();
   typ.remove();
-
   if (d.error) addMsg('sys', '⚠ ' + d.error);
   else { addMsg('bot', d.reply); showTools(d.calls); }
-
   const inp = document.getElementById('msgIn');
   inp.disabled = false; document.getElementById('sendBtn').disabled = false; inp.focus();
 }
 
-/* ── helpers ── */
 function addMsg(role, text) {
   const win = document.getElementById('chatWin');
-  const d = document.createElement('div');
+  const el = document.createElement('div');
   const time = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
   if (role === 'sys') {
-    d.className = 'msg sys';
-    d.innerHTML = `<div class="bubble">${esc(text)}</div>`;
+    el.className = 'msg sys';
+    el.innerHTML = `<div class="bubble">${esc(text)}</div>`;
   } else {
-    d.className = 'msg ' + role;
+    el.className = 'msg ' + role;
     const av = role === 'user' ? '👤' : '🤖';
-    d.innerHTML = `<div class="avatar">${av}</div><div><div class="bubble">${esc(text)}</div><div class="ts">${time}</div></div>`;
+    el.innerHTML = `<div class="avatar">${av}</div><div><div class="bubble">${esc(text)}</div><div class="ts">${time}</div></div>`;
   }
-  win.appendChild(d);
+  win.appendChild(el);
   win.scrollTop = win.scrollHeight;
-  return d;
+  return el;
 }
 
 function addTyping() {
   const win = document.getElementById('chatWin');
-  const d = document.createElement('div');
-  d.className = 'msg bot typing';
-  d.innerHTML = `<div class="avatar">🤖</div><div class="bubble"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
-  win.appendChild(d); win.scrollTop = win.scrollHeight;
-  return d;
+  const el = document.createElement('div');
+  el.className = 'msg bot typing';
+  el.innerHTML = `<div class="avatar">🤖</div><div class="bubble"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  win.appendChild(el); win.scrollTop = win.scrollHeight;
+  return el;
 }
 
 function showTools(calls) {
